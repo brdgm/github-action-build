@@ -1,14 +1,6 @@
 name: Build
 description: Composite GitHub Action to build a brdgm.me application.
 
-inputs:
-  sonar-token:
-    description: SONAR_TOKEN secret. This is not available for external PRs, so it may be empty and Sonar is skipped in this case.
-    required: false
-  github-token:
-    description: GITHUB_TOKEN secret
-    required: true
-
 runs:
   using: composite
 
@@ -40,10 +32,12 @@ runs:
     - run: npm run build
       shell: bash
 
+    # Secretless analysis: requests an ephemeral SONAR_TOKEN via OIDC (requires "id-token: write" permission).
+    # Skipped for PRs from forks, as GitHub does not grant an OIDC token to them.
+    - uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1
+      if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+
     - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8
-      if: inputs.sonar-token != ''
-      env:
-        GITHUB_TOKEN: ${{ inputs.github-token }}
-        SONAR_TOKEN: ${{ inputs.sonar-token }}
+      if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
       with:
         args: -Dsonar.projectVersion=${{steps.package_json.outputs.version}}
