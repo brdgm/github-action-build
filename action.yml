@@ -37,7 +37,7 @@ runs:
     - uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1
       if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
 
-    - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8
+    - uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9
       if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
       with:
         args: -Dsonar.projectVersion=${{steps.package_json.outputs.version}}
